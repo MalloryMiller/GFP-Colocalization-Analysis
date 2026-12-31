@@ -1,7 +1,7 @@
 import argparse
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Calculates area ratio of GFP that overleaps mCherry flourescent regions to the total detected GFP signal.")
+    parser = argparse.ArgumentParser(description="Calculates area ratio of GFP that overlaps mCherry flourescent regions to the total detected GFP signal.")
     
     parser.add_argument("input_file", help="Path to the folder of input files")
     
