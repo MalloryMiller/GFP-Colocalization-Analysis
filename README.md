@@ -8,9 +8,9 @@ The best way to use this software without downloading the repository and setting
 
 | Operating System | Directions | 
 | :---- | :--: |
-| MacOS            | [install `pipx`](https://pipx.pypa.io/latest/how-to/install-pipx.html#macos) | 
-| Windows            | [install `pipx`](https://pipx.pypa.io/latest/how-to/install-pipx.html#windows) | 
-| Linux            | [install `Scoop`](https://scoop.sh/), then [install `pipx`](https://pipx.pypa.io/latest/how-to/install-pipx.html#linux) | 
+| MacOS            | [follow these instructions to install `pipx`](https://pipx.pypa.io/latest/how-to/install-pipx.html#macos) | 
+| Windows            | [follow these instructions to install `Scoop`](https://scoop.sh/), then [follow these instructions to install `pipx`](https://pipx.pypa.io/latest/how-to/install-pipx.html#windows) | 
+| Linux            | [follow these instructions to install `pipx`](https://pipx.pypa.io/latest/how-to/install-pipx.html#linux) | 
 
 ### Installing the repository
 Run in your terminal where `pipx` is installed:
@@ -76,26 +76,32 @@ gfpcoloc INPUT_DIRECTORY --red 40 --green 50
 
 Output files will be generated in the same folder that the image pairs being analyzed were found unless the -o/--output flag was used to specify a different location. If you use the output flag, all files generated will be dumped into that folder.
 
-Every file begins with a series of identifiers that represent the settings you used in creating that file. This format is 
-`g{GREEN}_r{RED}_sf{SIZEFILTER}_s{SINGLE}` where the capitalized words and their respective curly brackets would be replaced with the respective controls that were used. For example, 
+Every file begins with a series of identifiers that represent the settings you used when you generated that file. This format is 
+`g{GREEN}_r{RED}_sf{SIZEFILTER}_s{SINGLE}` 
+where the capitalized words and their respective curly brackets would be replaced with the respective settings that were used. 
 
+For instance, the file name `g50_r60_sf30_sFalse_330_intersection_RESULT.png` tells us that the green threshold was 50, the red threshold was 60, the size filter was 30 (a little high), it was not done in single cell mode, and that the folder this pair of images was placed in (which should be identifying as well) was titled `330`. the rest of the file name, `intersection_RESULT.png`,  tells us what kind of result the file contains. For a list of all the kinds of files that will be generated for each image pair along with descriptions of what those files should contain, see the following section.
+
+
+### File Descriptions
 
 | File | Description  |
 | :----: | :--------- |
-| `red_RESULT.png`          | This image shows the nuclei space identified by your threshold in red. Pixles where the Red RGB channel is greater than your threshold will be included. Pixles are evaluated individually. |
-| `green_RESULT.png`        | This image shows the GFP identified by your threshold in green. Pixles where the Green RGB channel is greater than your threshold will be included. Pixles are evaluated individually.  |
-| `intersection_RESULT.png` | This image shows the intersections beetween the nuclei and GFP in yellow.  |
-| `COMBO_RESULT.png`        | This image shows `red_RESULT.png`, `green_RESULT.png`, and  `intersection_RESULT.png` layered on top of eachother. |
-| `COMBO_ID_RESULT.png`     | This image is the same as `COMBO_RESULT.png`, but with ID numbers overlaid on top that correspond to the IDs listed in `numerical_RESULT.csv` to identify what rows correspond to whhat GFP-identified areas. |
-| `numerical_RESULT.csv`    | This CSV file can be loaded into the spreadsheet editor of your choosing and contains pixle count information for every seperate identified GFP area. |
+| `red_RESULT.png`          | This image shows the nuclei space identified by your threshold in red. Pixles where the Red RGB channel is greater than your threshold will be included in red, other pixles appear transparent. Pixles are evaluated individually. |
+| `green_RESULT.png`        | This image shows the GFP identified by your threshold in green. Pixles where the Green RGB channel is greater than your threshold will be included in green, other pixles appear transparent. Pixles are evaluated individually.  |
+| `intersection_RESULT.png` | This image shows the intersections beetween the nuclei and GFP in yellow, other pixles appear transparent.  |
+| `COMBO_RESULT.png`        | This image shows `red_RESULT.png`, `green_RESULT.png`, and  `intersection_RESULT.png` layered on top of eachother to create a more complete view of where they intersect. |
+| `COMBO_ID_RESULT.png`     | This image is the same as `COMBO_RESULT.png`, but with ID numbers overlaid on top that correspond to the IDs listed in `numerical_RESULT.csv`. This is to identify what rows correspond to what GFP-identified areas. |
+| `numerical_RESULT.csv`    | This CSV file can be loaded into the spreadsheet editor of your choosing and contains pixle count information for every seperate identified GFP area. See the following section for more information.|
 
 
+### CSV Column Details
 
 For more information about the output `numerical_RESULT.csv` file, refer to the following table.
 
 | `numerical_RESULT.csv` Column | Description | 
 | :----: | :--------- |
-| `ID` | A unique, numbered ID to identify different GFP areas. Refer to the `COMBO_ID_RESULT.png` file to ascertain what area is being referenced by any given row. | 
+| `ID` | A unique, numbered ID to identify a given GFP area. Refer to the `COMBO_ID_RESULT.png` file to ascertain what area is being referenced by any given row. | 
 | `Area` | How many pixles are connected to eachother in this GFP area. | 
 | `Overlap Area` | How many pixles within this GFP area are also in a nucleus. | 
 | `Ratio` |  $\frac{\text{Overlap Area}}{\text{Area}}$ for this individual area. | 
