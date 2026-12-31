@@ -80,7 +80,7 @@ Every file begins with a series of identifiers that represent the settings you u
 `g{GREEN}_r{RED}_sf{SIZEFILTER}_s{SINGLE}` 
 where the capitalized words and their respective curly brackets would be replaced with the respective settings that were used. 
 
-For instance, the file name `g50_r60_sf30_sFalse_330_intersection_RESULT.png` tells us that the green threshold was 50, the red threshold was 60, the size filter was 30 (a little high), it was not done in single cell mode, and that the folder this pair of images was placed in (which should be identifying as well) was titled `330`. the rest of the file name, `intersection_RESULT.png`,  tells us what kind of result the file contains. For a list of all the kinds of files that will be generated for each image pair along with descriptions of what those files should contain, see the following section.
+For instance, the file name `g50_r60_sf30_sFalse_330_intersection_RESULT.png` tells us that the green threshold was 50, the red threshold was 60, the size filter was 30 (a little high), it was not done in single cell mode, and that the folder this pair of images was placed in (which should be identifying as well) was titled `330`. the rest of the file name, `intersection_RESULT.png`,  tells us what part of the final result the file contains. For a list of all the kinds of files that will be generated for each image pair along with descriptions of what those files should contain, see the following section.
 
 
 ### File Descriptions
