@@ -1,14 +1,16 @@
 from PIL import ImageDraw, Image
 import numpy as np
+from pathlib import Path
 
 class DataManager:
-    def __init__(self, img, output, size_filter=4):
+    def __init__(self, img, output, sn, size_filter=4):
         self.ym = []
         self.img = img.copy()
         self.output = output
 
         self.width = img.size[0]
         self.length = img.size[1]
+        self.single_analysis = sn
 
         self.x = 0
         self.y = 0
@@ -58,13 +60,13 @@ class DataManager:
 
     def write_output(self):
         content = 'ID,Area,Overlap Area,Ratio,Anchor X, Anchor Y\n'
-        for x in self.ym:
+        for x in self.ym: 
             area = len(x['positions'])
             overlap_area = len(x['overlap'])
             content+=f'{x["id"]},{area},{overlap_area},{overlap_area / area},{x["anchor"][0]},{x["anchor"][1]}\n'
 
                 
-        with open(str(self.output) + "/numerical_RESULT.csv", mode="w", newline="", encoding="utf-8") as file:
+        with open(Path(self.output) / self.single_analysis.create_result_fname('numerical', type='csv'), mode="w", newline="", encoding="utf-8") as file:
             file.write(content)
 
 
@@ -216,12 +218,11 @@ class DataManager:
         return Q
 
 class SingleDataManager(DataManager):
-    def __init__(self, img, output):
+    def __init__(self, img, output, sn):
         self.img_arr = img
 
-        print("YES")
         img = Image.fromarray(img)
-        super().__init__(img, output)
+        super().__init__(img, output, sn)
 
 
     def scan_img(self):
@@ -236,11 +237,6 @@ class SingleDataManager(DataManager):
             'maxy': self.length
         })
 
-    def add_overlap(self, intersection_img, i):
-        data = ImageDraw.Draw(intersection_img)
-        data = np.asarray(data)
+    def directly_add_overlap(self, area):
         
-        print(data)
-        area = data.flatten().sum()
-        print(area)
-        self.ym[0]['overlap'] = area
+        self.ym[0]['overlap'] = [1] * area

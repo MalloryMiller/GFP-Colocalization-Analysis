@@ -51,14 +51,14 @@ will reguritate the following information on all available options.
 
 
 | Option | Description |
-| :----: | :---------: |
+| :----: | :--------- |
 | -h, --help | |
 | -o OUTPUT, --output OUTPUT | Creates a seperate, new file path for all outputs you create. By default this will be the same as your `INPUT_DIRECTORY`.|
 | -r RED, --red RED | 0-255 threshhold for the red RGB value of interest. |
 | -g GREEN, --green GREEN | 0-255 threshhold for the green RGB value of interest. |
 | -sf SIZEFILTER, --sizefilter SIZEFILTER | Filter out small green objects that are likely to be noise by removing objects under this size in pixles. By default, this is 4. |
 | -c, --clear | clears previously calculated results in the scope you are building new results. This is done by culling all files that include the phrase `'_RESULT'`. **WARNING: This option will remove files. To avoid unintended data loss be sure that no sensitive files with `_RESULT` in the name exist anywhere within the given `INPUT_DIRECTORY`.** |
-| -s, --single | |
+| -s, --single | Does not search by nucleus for individual GFP units to calculate stats for, rather sums pixle stats across the image and reports as such. Gives less data (unless the image only contains a single cell), but runs significantly faster. |
 
 
 
@@ -70,3 +70,34 @@ Will run through everything in your `INPUT_DIRECTORY` using 40 as the red color 
 ```
 gfpcoloc INPUT_DIRECTORY --red 40 --green 50
 ```
+
+
+## Output Files
+
+Output files will be generated in the same folder that the image pairs being analyzed were found unless the -o/--output flag was used to specify a different location. If you use the output flag, all files generated will be dumped into that folder.
+
+Every file begins with a series of identifiers that represent the settings you used in creating that file. This format is 
+`g{GREEN}_r{RED}_sf{SIZEFILTER}_s{SINGLE}` where the capitalized words and their respective curly brackets would be replaced with the respective controls that were used. For example, 
+
+
+| File | Description  |
+| :----: | :--------- |
+| `red_RESULT.png`          | This image shows the nuclei space identified by your threshold in red. Pixles where the Red RGB channel is greater than your threshold will be included. Pixles are evaluated individually. |
+| `green_RESULT.png`        | This image shows the GFP identified by your threshold in green. Pixles where the Green RGB channel is greater than your threshold will be included. Pixles are evaluated individually.  |
+| `intersection_RESULT.png` | This image shows the intersections beetween the nuclei and GFP in yellow.  |
+| `COMBO_RESULT.png`        | This image shows `red_RESULT.png`, `green_RESULT.png`, and  `intersection_RESULT.png` layered on top of eachother. |
+| `COMBO_ID_RESULT.png`     | This image is the same as `COMBO_RESULT.png`, but with ID numbers overlaid on top that correspond to the IDs listed in `numerical_RESULT.csv` to identify what rows correspond to whhat GFP-identified areas. |
+| `numerical_RESULT.csv`    | This CSV file can be loaded into the spreadsheet editor of your choosing and contains pixle count information for every seperate identified GFP area. |
+
+
+
+For more information about the output `numerical_RESULT.csv` file, refer to the following table.
+
+| `numerical_RESULT.csv` Column | Description | 
+| :----: | :--------- |
+| `ID` | A unique, numbered ID to identify different GFP areas. Refer to the `COMBO_ID_RESULT.png` file to ascertain what area is being referenced by any given row. | 
+| `Area` | How many pixles are connected to eachother in this GFP area. | 
+| `Overlap Area` | How many pixles within this GFP area are also in a nucleus. | 
+| `Ratio` |  $\frac{\text{Overlap Area}}{\text{Area}}$ for this individual area. | 
+| `Anchor X` | An X position of an (X, Y) location that is part of this area. This is used to place the lables on the `COMBO_ID_RESULT.png` image. | 
+| `Anchor Y` | A Y position of an (X, Y) location that is part of this area. This is used to place the lables on the `COMBO_ID_RESULT.png` image. | 
