@@ -1,5 +1,6 @@
 from pathlib import Path
 from PIL import Image, ImageOps, ImageChops
+import matplotlib.pyplot as plt
 import numpy as np
 import os
 from datamanager import *
@@ -16,7 +17,8 @@ class Analysis():
         self.children = []
 
 
-        if clear and self.output == None:
+
+        if clear and self.output != None:
             for i in Path(self.output).iterdir():
                 if i.is_file():
                     if '_RESULT' in i.name:
@@ -73,14 +75,21 @@ class SingleAnalysis:
         self.label = label
         self.single_cell = single_cell
 
+        if r_thresh == None:
+            calr = ThresholdCalibration(red_file, 'R')
+            self.r_thresh = calr.calibrate()
+        if g_thresh == None:
+            calg = ThresholdCalibration(green_file, 'G')
+            self.g_thresh = calg.calibrate()
+
         self.saved_layers = []
         #print(red_file, green_file, r_thresh, g_thresh)
 
 
         green_img = Image.open(green_file).convert("RGB").getchannel('G')
-        green = self.create_image_over_thresh(green_img, g_thresh, 'green')
+        green = self.create_image_over_thresh(green_img, self.g_thresh, 'green')
         red_img = Image.open(red_file).convert("RGB").getchannel('R')
-        red   = self.create_image_over_thresh(red_img,   r_thresh, 'red')
+        red   = self.create_image_over_thresh(red_img,   self.r_thresh, 'red')
 
         intersection = red & green
 
@@ -125,13 +134,14 @@ class SingleAnalysis:
         return f'g{self.g_thresh}_r{self.r_thresh}_sf{self.size_filter}_s{self.single_cell}_{self.label}_{label}_RESULT.{type}'
 
 
-    def create_image_over_thresh(self, img, thresh, color):
+    def create_image_over_thresh(self, img, thresh, color, save=True):
         if (type(img) == str):
             img = Image.open(img)
         mask = np.asarray(img)
         mask = (mask > thresh).astype(np.uint8)*255
 
-        self.save_masked_image(mask, img.size, color, color)
+        if save:
+            self.save_masked_image(mask, img.size, color, color)
 
         return mask
 
@@ -146,7 +156,6 @@ class SingleAnalysis:
 
         self.dataManager.label_img(img)
 
-            
         img.save(Path (self.output_folder) / self.create_result_fname("COMBO_ID"))
 
 
@@ -169,6 +178,48 @@ class SingleAnalysis:
         
 
 
+
+class ThresholdCalibration(SingleAnalysis):
+    def __init__(self, fname, channel):
+        self.fname = fname
+        self.channel = channel
+        self.img = Image.open(fname).convert("RGB").getchannel(channel)
+        self.thresholds = np.arange(1, 255, 1)
+        self.areas = []
+        self.baseline = []
+        self.differences = None
+
+
+    def calibrate(self):
+        for t in self.thresholds:
+            self.test_thresh(t)
+        self.generate_baseline()
+
+        self.differences = np.array(self.areas) - np.array(self.baseline)
+        plt.close()
+
+        plt.plot(self.thresholds, self.areas, label=Path(self.fname).name+self.channel)
+        plt.plot(self.thresholds, self.differences, label=Path(self.fname).name+self.channel+"_diff")
+        plt.legend()
+        plt.savefig("calibration.pdf")
+        print(f'{self.channel} Thresh found:', self.thresholds[np.argmin(self.differences)])
+
+        return self.thresholds[np.argmin(self.differences)]
+
+    
+
+    def generate_baseline(self):
+        slope = (self.areas[0] - self.areas[-1]) / (-255)
+        for t in self.thresholds:
+            self.baseline.append((t*slope) + self.areas[0])
+
+        
+
+    def test_thresh(self, thresh):
+        results = self.create_image_over_thresh(self.img.copy(), thresh, self.channel.lower(), False)
+        self.areas.append(results.flatten().sum())
+
+        
 
 
         
