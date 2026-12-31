@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my-program"
+version = "0.1.0"
+description = "A sample CLI program for pipx"
+requires-python = ">=3.8"
+dependencies = [
+    # Add third-party libraries here, e.g.:
+    # "pillow",
+]
+
+[project.scripts]
+my-cmd = "my_program.cli:main"
