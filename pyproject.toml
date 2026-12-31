@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "GFPcoloc"
-version = "0.1.0"
+version = "0.1.1"
 description = "Calculates area ratio of GFP that overlaps mCherry flourescent regions to the total detected GFP signal."
 requires-python = ">=3.8"
 dependencies = [

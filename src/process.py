@@ -16,10 +16,18 @@ class Analysis():
         self.children = []
 
 
+        if clear and self.output == None:
+            for i in Path(self.output).iterdir():
+                if i.is_file():
+                    if '_RESULT' in i.name:
+                        os.remove(Path(i.resolve()))
+
         if self.output is None:
             self.output = self.input
+        else:
+            self.initialize_folder(self.output)
 
-        potential_targets = {'red_file': None, 'green_file': None, 'output_folder': self.output,
+        potential_targets = {'red_file': None, 'green_file': None, 'output_folder': self.output, 'label': str(Path(Path(self.input).resolve()).name),
                              'r_thresh': self.r_thresh, 'g_thresh': self.g_thresh, 'size_filter':size_filter, 'single_cell':single_cell}
         
         for i in Path(self.input).iterdir():
@@ -46,18 +54,24 @@ class Analysis():
             self.single_analysis = None
 
 
+    def initialize_folder(self, dir):
+        Path(dir).mkdir(parents=True, exist_ok=True)
+
+
 
 
 
 
 class SingleAnalysis:
-    def __init__(self, output_folder, red_file, green_file, r_thresh, g_thresh, size_filter=4, single_cell=False):
+    def __init__(self, output_folder, red_file, green_file, r_thresh, g_thresh, label = '', size_filter=4, single_cell=False):
         self.output_folder =  output_folder
-        print(self.output_folder)
         self.red_file = red_file
         self.green_file = green_file
         self.r_thresh = r_thresh
         self.g_thresh = g_thresh
+        self.size_filter = size_filter
+        self.label = label
+        self.single_cell = single_cell
 
         self.saved_layers = []
         #print(red_file, green_file, r_thresh, g_thresh)
@@ -85,24 +99,30 @@ class SingleAnalysis:
 
 
         if single_cell:
-            self.dataManager = SingleDataManager(green, self.output_folder)
+            self.dataManager = SingleDataManager(green, self.output_folder, self)
+            self.dataManager.scan_img()
+            self.dataManager.directly_add_overlap(intersection_cnt)
 
         else:
-            self.dataManager = DataManager(Image.fromarray(green), self.output_folder, size_filter=size_filter)
+            self.dataManager = DataManager(Image.fromarray(green), self.output_folder, self, size_filter=size_filter)
 
-        self.dataManager.scan_img()
+            self.dataManager.scan_img()
 
-        intersection_img = Image.open(str(self.output_folder)+f'/g{self.g_thresh}_r{self.r_thresh}_intersection_RESULT.png')
+            intersection_img = Image.open(Path(self.output_folder) / self.create_result_fname("intersection"))
 
-        for i in range(len(self.dataManager.ym)):
-            self.dataManager.add_overlap(intersection_img,i)
+            for i in range(len(self.dataManager.ym)):
+                self.dataManager.add_overlap(intersection_img, i)
+
         self.dataManager.write_output()
+
 
         self.combine_images(self.saved_layers)
 
         print(ratio)
         print()
 
+    def create_result_fname(self, label, type='png'):
+        return f'g{self.g_thresh}_r{self.r_thresh}_sf{self.size_filter}_s{self.single_cell}_{self.label}_{label}_RESULT.{type}'
 
 
     def create_image_over_thresh(self, img, thresh, color):
@@ -121,13 +141,13 @@ class SingleAnalysis:
         for x in range(1, len(image_list)):
             cur = Image.open(image_list[x])
             img.paste(cur, (0, 0), cur)
-        img.save(str(self.output_folder)+f'/g{self.g_thresh}_r{self.r_thresh}_COMBO_RESULT.png')
+        img.save(Path(self.output_folder) / self.create_result_fname("COMBO"))
 
 
         self.dataManager.label_img(img)
 
             
-        img.save(str(self.output_folder)+f'/g{self.g_thresh}_r{self.r_thresh}_ID_COMBO_RESULT.png')
+        img.save(Path (self.output_folder) / self.create_result_fname("COMBO_ID"))
 
 
 
@@ -143,7 +163,7 @@ class SingleAnalysis:
         result.putalpha(mask)
 
         #result = ImageChops.multiply(ones, mask)
-        self.saved_layers.append(str(self.output_folder)+f'/g{self.g_thresh}_r{self.r_thresh}_{label}_RESULT.png')
+        self.saved_layers.append(Path(self.output_folder) / self.create_result_fname(label))
         result.save(self.saved_layers[-1])
 
         
