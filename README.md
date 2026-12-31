@@ -1,1 +1,72 @@
 # GFP-Colocalization-Analysis
+
+
+## Installation
+
+### Installing pipx
+The best way to use this software without downloading the repository and setting up the dependencies yourself is to install `pipx`. This process will be dependent on your operating system. You should follow the installation instructions for your operating system found at the links below. The page linked will shoow all operating systems, but the link will highlight the relevant header.
+
+| Operating System | Directions | 
+| :---- | :--: |
+| MacOS            | [install `pipx`](https://pipx.pypa.io/latest/how-to/install-pipx.html#macos) | 
+| Windows            | [install `pipx`](https://pipx.pypa.io/latest/how-to/install-pipx.html#windows) | 
+| Linux            | [install `Scoop`](https://scoop.sh/), then [install `pipx`](https://pipx.pypa.io/latest/how-to/install-pipx.html#linux) | 
+
+### Installing the repository
+Run in your terminal where `pipx` is installed:
+```
+pipx install git+https://github.com/MalloryMiller/GFP-Colocalization-Analysis.git
+```
+
+
+## Program Use
+
+### Input Files
+This analysis requires two images, one (in black and red) that shows flourescence of the nucleus and one (in black and green) that shows GFP flourescence. These two images should be saved as PNGs. The names of the files should include the words 'red' and 'green' respectively so that the program can identify them. 'r' and 'g' can also be used instead, but be sure that no other potentially conflicting information is recorded in the name. Numbers or any other letters are permitted in both.
+
+These two images should be put in a folder together. This is the `INPUT_DIRECTORY`. Each pair of images you work should have their own folder. If you would like to run this program on multiple different pairs simultaneously, you can place all of your folders into another parent folder and use that parent folder as the `INPUT_DIRECTORY`. The structure of your folders may be as convoluted as you would like, but it is vital that pairs of image files are still given their own folders in that structure. It is not recommended to use this parent folder for anything else as files may be added or removed in an unsafe manner if this is the case.
+
+### Simple Program Use
+First, you must find the path to your `INPUT_DIRECTORY`. This will depend on your operating system, but first you should locate the folder you have created in your file explorer.
+
+| Operating System | Directions | 
+| :-- | :--: |
+| MacOS            | Follow [this guide](https://osxdaily.com/2015/11/05/copy-file-path-name-text-mac-os-x-finder/) | 
+| Windows            | Right click, choose "Copy as path" | 
+| Linux            | Right click, choose "Copy" | 
+
+
+The simplest way to run this program after setting up and ascertaining your `INPUT_DIRECTORY` is to run 
+```
+gfpcoloc INPUT_DIRECTORY
+```
+where `INPUT_DIRECTORY` has been replaced with the path you had copied. Some terminals add excess characters when pasting information into them, so be certain that it is pasted correctly. If you run into errors here, things may not have been installed correctly or 
+
+### More Controls
+The above code will work, but you will need to tune the detection thresholds used to ensure quality and accuracy. The table below shows different options and what they do. When two different options shown are seperated by a comma, this means you can use either the shortened version with a single dash or the longer version with two dashes. Both will have the same effect, and you should only use one at a time. Foor instance, running
+```
+gfpcoloc -h
+```
+will reguritate the following information on all available options. 
+
+
+| Option | Description |
+| :----: | :---------: |
+| -h, --help | |
+| -o OUTPUT, --output OUTPUT | Creates a seperate, new file path for all outputs you create. By default this will be the same as your `INPUT_DIRECTORY`.|
+| -r RED, --red RED | 0-255 threshhold for the red RGB value of interest. |
+| -g GREEN, --green GREEN | 0-255 threshhold for the green RGB value of interest. |
+| -sf SIZEFILTER, --sizefilter SIZEFILTER | Filter out small green objects that are likely to be noise by removing objects under this size in pixles. By default, this is 4. |
+| -c, --clear | clears previously calculated results in the scope you are building new results. This is done by culling all files that include the phrase `'_RESULT'`. **WARNING: This option will remove files. To avoid unintended data loss be sure that no sensitive files with `_RESULT` in the name exist anywhere within the given `INPUT_DIRECTORY`.** |
+| -s, --single | |
+
+
+
+Capitalized words should be replaced with your desired value. For instance, running
+```
+gfpcoloc INPUT_DIRECTORY -r 40 -g 50
+```
+Will run through everything in your `INPUT_DIRECTORY` using 40 as the red color threshold for the nuclei and 50 as the GFP color threshold. Using the longer version of the option name this same command would be,
+```
+gfpcoloc INPUT_DIRECTORY --red 40 --green 50
+```
