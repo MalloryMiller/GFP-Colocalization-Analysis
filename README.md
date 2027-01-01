@@ -24,6 +24,18 @@ gfpcoloc -h
 If typing this shows you a message that has `Calculates area ratio of GFP that overlaps mCherry flourescent regions to the total detected GFP signal.` near the beginning, the installation was succcessful.
 
 
+### Updating this program
+
+If you need to update your installation (due to a bug fix or other update), type the following command in your terminal. Until you run this, your version will not be updated. 
+```
+pipx upgrade gfpcoloc
+```
+If you do not know what version you have installed and would like to find out, type this in your terminal and check what three numbers follow the bolded `GFPcoloc` package name:
+```
+pipx list
+```
+
+
 ## Program Use
 
 ### Input Files
