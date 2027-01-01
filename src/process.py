@@ -5,7 +5,8 @@ import numpy as np
 import os
 from datamanager import *
 
-
+from rich.progress import track
+import time
 
 
 class Analysis():
@@ -76,10 +77,10 @@ class SingleAnalysis:
         self.single_cell = single_cell
 
         if r_thresh == None:
-            calr = ThresholdCalibration(red_file, 'R')
+            calr = ThresholdCalibration(red_file, 'R', self.size_filter, self.single_cell)
             self.r_thresh = calr.calibrate()
         if g_thresh == None:
-            calg = ThresholdCalibration(green_file, 'G')
+            calg = ThresholdCalibration(green_file, 'G', self.size_filter, self.single_cell)
             self.g_thresh = calg.calibrate()
 
         self.saved_layers = []
@@ -114,7 +115,6 @@ class SingleAnalysis:
 
         else:
             self.dataManager = DataManager(Image.fromarray(green), self.output_folder, self, size_filter=size_filter)
-
             self.dataManager.scan_img()
 
             intersection_img = Image.open(Path(self.output_folder) / self.create_result_fname("intersection"))
@@ -137,8 +137,15 @@ class SingleAnalysis:
     def create_image_over_thresh(self, img, thresh, color, save=True):
         if (type(img) == str):
             img = Image.open(img)
+
         mask = np.asarray(img)
         mask = (mask > thresh).astype(np.uint8)*255
+
+        if self.size_filter and not self.single_cell:
+            print(mask.max())
+            self.dataManager = DataManager(Image.fromarray(mask), self.output_folder, self, size_filter=self.size_filter)
+            mask = np.asarray(self.dataManager.scan_img())
+            print(mask.max())
 
         if save:
             self.save_masked_image(mask, img.size, color, color)
@@ -180,7 +187,7 @@ class SingleAnalysis:
 
 
 class ThresholdCalibration(SingleAnalysis):
-    def __init__(self, fname, channel):
+    def __init__(self, fname, channel, size_filter = 4, single_cell = False):
         self.fname = fname
         self.channel = channel
         self.img = Image.open(fname).convert("RGB").getchannel(channel)
@@ -189,11 +196,14 @@ class ThresholdCalibration(SingleAnalysis):
         self.baseline = []
         self.differences = None
         self.differences_slope = None
+        self.single_cell = True
+        self.size_filter = size_filter
+        self.output_folder = None
 
 
     def calibrate(self):
-        for t in self.thresholds:
-            self.test_thresh(t)
+        for t in range(len(self.thresholds)):
+            self.test_thresh(self.thresholds[t])
         self.generate_baseline()
 
         self.differences = np.array(self.areas) - np.array(self.baseline)
