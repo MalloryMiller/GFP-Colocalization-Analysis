@@ -184,10 +184,11 @@ class ThresholdCalibration(SingleAnalysis):
         self.fname = fname
         self.channel = channel
         self.img = Image.open(fname).convert("RGB").getchannel(channel)
-        self.thresholds = np.arange(1, 255, 1)
+        self.thresholds = np.arange(0, 256, 1)
         self.areas = []
         self.baseline = []
         self.differences = None
+        self.differences_slope = None
 
 
     def calibrate(self):
@@ -196,19 +197,27 @@ class ThresholdCalibration(SingleAnalysis):
         self.generate_baseline()
 
         self.differences = np.array(self.areas) - np.array(self.baseline)
+        self.differences_slope = np.abs(np.gradient(self.differences))
+
+        picked = self.thresholds[np.argmin(self.differences_slope)]
+
         plt.close()
 
-        plt.plot(self.thresholds, self.areas, label=Path(self.fname).name+self.channel)
-        plt.plot(self.thresholds, self.differences, label=Path(self.fname).name+self.channel+"_diff")
-        plt.legend()
-        plt.savefig("calibration.pdf")
-        print(f'{self.channel} Thresh found:', self.thresholds[np.argmin(self.differences)])
+        plt.plot(self.thresholds, self.areas, label=Path(self.fname).name)
+        plt.plot(self.thresholds, self.baseline, label=Path(self.fname).name + " Linear Expectation")
+        plt.plot(self.thresholds, self.differences, label=Path(self.fname).name + " Difference")
+        plt.axvline(x=picked, color='red', linestyle='--', linewidth=2, label='Threshold')
 
-        return self.thresholds[np.argmin(self.differences)]
+        plt.legend()
+        plt.savefig(f'calibration_{self.channel}.pdf')
+
+        print(f'{self.channel} Thresh found:', picked)
+
+        return picked
 
     
 
-    def generate_baseline(self):
+    def generate_baseline(self, type='perp'):
         slope = (self.areas[0] - self.areas[-1]) / (-255)
         for t in self.thresholds:
             self.baseline.append((t*slope) + self.areas[0])
