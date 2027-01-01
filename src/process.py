@@ -83,18 +83,21 @@ class SingleAnalysis:
             calg = ThresholdCalibration(green_file, 'G', self.size_filter, self.single_cell)
             self.g_thresh = calg.calibrate()
 
-        self.saved_layers = []
+        self.saved_layers = {}
         #print(red_file, green_file, r_thresh, g_thresh)
 
 
-        green_img = Image.open(green_file).convert("RGB").getchannel('G')
-        green = self.create_image_over_thresh(green_img, self.g_thresh, 'green')
-        red_img = Image.open(red_file).convert("RGB").getchannel('R')
-        red   = self.create_image_over_thresh(red_img,   self.r_thresh, 'red')
+        green_img = Image.open(green_file).convert("RGB")
+        green_ch = green_img.getchannel('G')
+        green = self.create_image_over_thresh(green_ch, self.g_thresh, 'green')
+
+        red_img = Image.open(red_file).convert("RGB")
+        red_ch = red_img.getchannel('R')
+        red   = self.create_image_over_thresh(red_ch, self.r_thresh, 'red')
 
         intersection = red & green
 
-        self.save_masked_image(intersection, green_img.size, 'yellow', 'intersection')
+        self.save_masked_image(intersection, green_ch.size, 'yellow', 'intersection')
 
         intersection_cnt = intersection.flatten().sum()
         red_cnt = red.flatten().sum()
@@ -125,10 +128,19 @@ class SingleAnalysis:
         self.dataManager.write_output()
 
 
-        self.combine_images(self.saved_layers)
+        self.combine_images([self.saved_layers['red'], self.saved_layers['green'], self.saved_layers['intersection']])
 
         print(ratio)
-        print()
+        print(green_img)
+
+
+        self.dataManager.label_img(green_img)
+        self.dataManager.label_img(red_img)
+        green_img.save(Path (self.output_folder) / self.create_result_fname("og_green_ID"))
+        red_img.save(Path (self.output_folder) / self.create_result_fname("og_red_ID"))
+
+
+
 
     def create_result_fname(self, label, type='png'):
         return f'g{self.g_thresh}_r{self.r_thresh}_sf{self.size_filter}_s{self.single_cell}_{self.label}_{label}_RESULT.{type}'
@@ -141,11 +153,12 @@ class SingleAnalysis:
         mask = np.asarray(img)
         mask = (mask > thresh).astype(np.uint8)*255
 
+        if save and self.size_filter:
+            self.save_masked_image(mask, img.size, color, color+"_NOSIZEFILTER")
+
         if self.size_filter and not self.single_cell:
-            print(mask.max())
             self.dataManager = DataManager(Image.fromarray(mask), self.output_folder, self, size_filter=self.size_filter)
-            mask = np.asarray(self.dataManager.scan_img())
-            print(mask.max())
+            mask = np.asarray(self.dataManager.scan_img(False)) # only include objects that are big enough, but don't save anything ondisk
 
         if save:
             self.save_masked_image(mask, img.size, color, color)
@@ -155,6 +168,7 @@ class SingleAnalysis:
 
     def combine_images(self, image_list, label=False):
         img = Image.open(image_list[0])
+
         for x in range(1, len(image_list)):
             cur = Image.open(image_list[x])
             img.paste(cur, (0, 0), cur)
@@ -167,9 +181,6 @@ class SingleAnalysis:
 
 
 
-
-
-
         
 
 
@@ -179,8 +190,8 @@ class SingleAnalysis:
         result.putalpha(mask)
 
         #result = ImageChops.multiply(ones, mask)
-        self.saved_layers.append(Path(self.output_folder) / self.create_result_fname(label))
-        result.save(self.saved_layers[-1])
+        self.saved_layers[label] = (Path(self.output_folder) / self.create_result_fname(label))
+        result.save(self.saved_layers[label])
 
         
 

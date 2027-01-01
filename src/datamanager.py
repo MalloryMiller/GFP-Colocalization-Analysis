@@ -24,11 +24,11 @@ class DataManager:
 
 
 
-    def scan_img(self):
+    def scan_img(self, cropped_edges=True):
         mask = Image.new("L", self.img.size, color=(0))
         while self.next_item():
             grabbed_region, min_xs, max_xs, min_ys, max_ys = self.get_region(lambda color: color != self.key['bg'] and color != self.key['done'])
-            if min_ys <= 0 or min_xs <= 1 or max_xs >= self.width-1 or max_ys >= self.length-1:
+            if cropped_edges and (min_ys <= 0 or min_xs <= 1 or max_xs >= self.width-1 or max_ys >= self.length-1):
                 continue
 
             if len(grabbed_region) > self.SIZE_FILTER:

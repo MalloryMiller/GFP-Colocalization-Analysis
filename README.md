@@ -92,8 +92,8 @@ For instance, the file name `g50_r60_sf30_sFalse_330_intersection_RESULT.png` te
 
 | File | Description  |
 | :----: | :--------- |
-| `red_RESULT.png`          | This image shows the nuclei space identified by your threshold in red. Pixles where the Red RGB channel is greater than your threshold will be included in red, other pixles appear transparent. Pixles are evaluated individually. |
-| `green_RESULT.png`        | This image shows the GFP identified by your threshold in green. Pixles where the Green RGB channel is greater than your threshold will be included in green, other pixles appear transparent. Pixles are evaluated individually.  |
+| `red_RESULT.png`          | This image shows the nuclei space identified by your threshold in red. Pixles where the Red RGB channel is greater than your threshold will be included in red, other pixles appear transparent. Pixles are evaluated individually. Then, groups of pixels that don't met your set SIZEFILTER in pixel cout are removed. |
+| `green_RESULT.png`        | This image shows the GFP identified by your threshold in green. Pixles where the Green RGB channel is greater than your threshold will be included in green, other pixles appear transparent. Pixles are evaluated individually. Then, groups of pixels that don't met your set SIZEFILTER in pixel cout are removed. Set SIZEFILTER to 0 to see the unfiltered classification. |
 | `intersection_RESULT.png` | This image shows the intersections beetween the nuclei and GFP in yellow, other pixles appear transparent.  |
 | `COMBO_RESULT.png`        | This image shows `red_RESULT.png`, `green_RESULT.png`, and  `intersection_RESULT.png` layered on top of eachother to create a more complete view of where they intersect. |
 | `COMBO_ID_RESULT.png`     | This image is the same as `COMBO_RESULT.png`, but with ID numbers overlaid on top that correspond to the IDs listed in `numerical_RESULT.csv`. This is to identify what rows correspond to what GFP-identified areas. |
