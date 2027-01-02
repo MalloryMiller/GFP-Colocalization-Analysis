@@ -1,12 +1,12 @@
 from pathlib import Path
 from PIL import Image, ImageOps, ImageChops
-import matplotlib.pyplot as plt
+#import matplotlib.pyplot as plt
 import numpy as np
 import os
 from datamanager import *
 
-from rich.progress import track
-import time
+#from rich.progress import track
+#import time
 
 
 class Analysis():
@@ -131,7 +131,7 @@ class SingleAnalysis:
         self.combine_images([self.saved_layers['red'], self.saved_layers['green'], self.saved_layers['intersection']])
 
         print(ratio)
-        print(green_img)
+        print()
 
 
         self.dataManager.label_img(green_img)
@@ -222,7 +222,7 @@ class ThresholdCalibration(SingleAnalysis):
 
         picked = self.thresholds[np.argmin(self.differences_slope)]
 
-        plt.close()
+        '''plt.close()
 
         plt.plot(self.thresholds, self.areas, label=Path(self.fname).name)
         plt.plot(self.thresholds, self.baseline, label=Path(self.fname).name + " Linear Expectation")
@@ -230,7 +230,7 @@ class ThresholdCalibration(SingleAnalysis):
         plt.axvline(x=picked, color='red', linestyle='--', linewidth=2, label='Threshold')
 
         plt.legend()
-        plt.savefig(f'calibration_{self.channel}.pdf')
+        plt.savefig(f'calibration_{self.channel}.pdf')'''
 
         print(f'{self.channel} Thresh found:', picked)
 
