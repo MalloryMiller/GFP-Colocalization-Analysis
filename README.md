@@ -91,6 +91,8 @@ gfpcoloc INPUT_DIRECTORY --red 40 --green 50
 
 ## Output Files
 
+### Naming Convention
+
 Output files will be generated in the same folder that the image pairs being analyzed were found unless the -o/--output flag was used to specify a different location. If you use the output flag, all files generated will be dumped into that folder.
 
 Every file begins with a series of identifiers that represent the settings you used when you generated that file. This format is 
